@@ -14,6 +14,11 @@ on:
         required: false
         type: string
         default: '8'
+      mavenOpts:
+        required: false
+        type: string
+        description: "Passed as env var MAVEN_OPTS to steps with mvn command"
+        default: ''
       mavenVersion:
         required: false
         type: string
@@ -207,6 +212,8 @@ jobs:
           echo "##### BEGIN - toolchains.xml"
           cat ~/.m2/toolchains.xml
           echo "##### END - toolchains.xml"
+        env:
+          MAVEN_OPTS: ${{ inputs.mavenOpts }}
 
       - name: Validate Maven running properly with project POM
         run: |
@@ -322,6 +329,8 @@ jobs:
           # Set step outputs:
           echo "MAVEN_VERSION=${{ inputs.mavenVersion }}" >> $GITHUB_OUTPUT
           echo "MAVEN_VERSION=${{ inputs.mavenVersion }}" >> $GITHUB_ENV
+        env:
+          MAVEN_OPTS: ${{ inputs.mavenOpts }}
 
       - name: Build and install artifacts
         run: |
@@ -331,6 +340,7 @@ jobs:
           mvn ${{ env.MVN_NTP_OPTION }} -B -U \
               clean install
         env:
+          MAVEN_OPTS: ${{ inputs.mavenOpts }}
           OSSRH_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_PASSPHRASE }}
           IS_SNAPSHOT_VERSION: ${{ env.IS_SNAPSHOT_VERSION }}
           # We do not want to release to Maven Central via this action!
@@ -350,6 +360,7 @@ jobs:
           mvn ${{ env.MVN_NTP_OPTION }} -B \
               deploy
         env:
+          MAVEN_OPTS: ${{ inputs.mavenOpts }}
           OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
           OSSRH_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_PASSPHRASE }}
