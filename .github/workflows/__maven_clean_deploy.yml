@@ -196,7 +196,7 @@ jobs:
              },
              {
               "id": "gpg.passphrase",
-              "passphrase": "${env.OSSRH_GPG_PASSPHRASE}",
+              "passphrase": "${env.MAVEN_GPG_PASSPHRASE}",
               "configuration": {}
              }]
 
@@ -341,7 +341,7 @@ jobs:
               clean install
         env:
           MAVEN_OPTS: ${{ inputs.mavenOpts }}
-          OSSRH_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_PASSPHRASE }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_PASSPHRASE }}
           IS_SNAPSHOT_VERSION: ${{ env.IS_SNAPSHOT_VERSION }}
           # We do not want to release to Maven Central via this action!
           # Releases shall be performed via unleash plugin only.
@@ -366,7 +366,7 @@ jobs:
           MAVEN_OPTS: ${{ inputs.mavenOpts }}
           OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
           OSSRH_PASSWORD: ${{ secrets.OSSRH_PASSWORD }}
-          OSSRH_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_PASSPHRASE }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_PASSPHRASE }}
           IS_SNAPSHOT_VERSION: ${{ env.IS_SNAPSHOT_VERSION }}
           # We do not want to release to Maven Central via this action!
           # Releases shall be performed via unleash plugin only.
