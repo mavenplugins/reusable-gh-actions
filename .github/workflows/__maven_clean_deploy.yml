@@ -357,8 +357,11 @@ jobs:
         run: |
           # -ntp Do not display transfer progress when downloading or uploading
           # -B   Run in non-interactive (batch) mode (disables output color)
-          mvn ${{ env.MVN_NTP_OPTION }} -B \
-              deploy
+          #mvn ${{ env.MVN_NTP_OPTION }} -B \
+          # On deploy we want to get logged transfers - so no NTP option.
+          # In addition we do not run same tests again - those did have been performed on build and install already.
+          mvn -B \
+              deploy -DskipTests=true
         env:
           MAVEN_OPTS: ${{ inputs.mavenOpts }}
           OSSRH_USERNAME: ${{ secrets.OSSRH_USERNAME }}
