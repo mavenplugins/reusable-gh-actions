@@ -23,7 +23,7 @@ on:
         required: false
         type: string
         description: "Maven version to be used"
-        default: '3.8.3'
+        default: '3.9.16'
       release_staging_to_maven_central:
         required: false
         type: boolean
@@ -122,6 +122,11 @@ jobs:
           distribution: zulu
           # We prefer to get an empty local repo for any build
           #cache: maven
+          # setup-java exports MAVEN_ARGS=-ntp for the whole job (unless input show-download-progress is true),
+          # which Maven >= 3.9.0 honors implicitly. That would suppress the transfer logging we want on deploy.
+          # We do not want to add -ntp to MAVEN_ARGS
+          # since we are managing this in this workflow.
+          show-download-progress: true
           # Create private key here only.
           # settings.xml with further gpg and sonatype authentication
           # will be configured by step 'create-maven-settings' below.
@@ -205,6 +210,7 @@ jobs:
           echo "PATH:      ${PATH}"
           echo "JAVA_HOME: ${JAVA_HOME}"
           mvn --version
+          echo "MAVEN_ARGS: ${MAVEN_ARGS}"
           echo "MAVEN_OPTS: ${MAVEN_OPTS}"
           echo "##### BEGIN - settings.xml"
           cat ~/.m2/settings.xml
@@ -309,6 +315,9 @@ jobs:
         with:
           java-version: ${{ env.MAVEN_TOOLCHAIN_VERSION }}
           distribution: zulu
+          # Do not add -ntp to MAVEN_ARGS
+          # since we are managing this in this workflow.
+          show-download-progress: true
           # add-toolchain-only:
           set-default: false
           overwrite-settings: false
@@ -319,6 +328,7 @@ jobs:
           echo "PATH:      ${PATH}"
           echo "JAVA_HOME: ${JAVA_HOME}"
           mvn --version
+          echo "MAVEN_ARGS: ${MAVEN_ARGS}"
           echo "MAVEN_OPTS: ${MAVEN_OPTS}"
           echo "##### BEGIN - settings.xml"
           cat ~/.m2/settings.xml

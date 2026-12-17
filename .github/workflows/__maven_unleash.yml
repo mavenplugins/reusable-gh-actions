@@ -46,7 +46,7 @@ on:
         required: false
         type: string
         description: "Maven version to be used"
-        default: '3.8.3'
+        default: '3.9.16'
       mavenCacheKey:
         required: false
         type: string
@@ -154,6 +154,11 @@ jobs:
           distribution: zulu
           # We prefer to get an empty local repo for any build
           #cache: maven
+          # setup-java exports MAVEN_ARGS=-ntp for the whole job (unless input show-download-progress is true),
+          # which Maven >= 3.9.0 honors implicitly. That would suppress the transfer logging we want on deploy.
+          # We do not want to add -ntp to MAVEN_ARGS
+          # since we are managing this in this workflow.
+          show-download-progress: true
           # Create private key here only.
           # settings.xml with further gpg and sonatype authentication
           # will be configured by step 'create-maven-settings' below.
@@ -236,6 +241,7 @@ jobs:
         run: |
           echo "PATH:       ${PATH}"
           echo "JAVA_HOME:  ${JAVA_HOME}"
+          echo "MAVEN_ARGS: ${MAVEN_ARGS}"
           echo "MAVEN_OPTS: ${MAVEN_OPTS}"
           mvn --version
           echo "##### BEGIN - settings.xml"
@@ -273,6 +279,11 @@ jobs:
         with:
           java-version: ${{ env.MAVEN_TOOLCHAIN_VERSION }}
           distribution: zulu
+          # setup-java exports MAVEN_ARGS=-ntp for the whole job (unless input show-download-progress is true),
+          # which Maven >= 3.9.0 honors implicitly. That would suppress the transfer logging we want on deploy.
+          # We do not want to add -ntp to MAVEN_ARGS
+          # since we are managing this in this workflow.
+          show-download-progress: true
           # add-toolchain-only:
           set-default: false
           overwrite-settings: false
@@ -282,6 +293,7 @@ jobs:
         run: |
           echo "PATH:       ${PATH}"
           echo "JAVA_HOME:  ${JAVA_HOME}"
+          echo "MAVEN_ARGS: ${MAVEN_ARGS}"
           echo "MAVEN_OPTS: ${MAVEN_OPTS}"
           mvn --version
           echo "##### BEGIN - settings.xml"
@@ -359,6 +371,7 @@ jobs:
                     RELEASE_VERSION: ${EFFECTIVE_RELEASE_VERSION}
                       NEXT_SNAPSHOT: ${EFFECTIVE_NEXT_SNAPSHOT_VERSION}
                       MAVEN_VERSION: ${MAVEN_VERSION}
+                         MAVEN_ARGS: ${MAVEN_ARGS}
                          MAVEN_OPTS: ${MAVEN_OPTS}
               MAVEN_COMPILER_TARGET: ${MAVEN_COMPILER_TARGET}
             MAVEN_TOOLCHAIN_VERSION: ${MAVEN_TOOLCHAIN_VERSION}
