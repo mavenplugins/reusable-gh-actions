@@ -23,7 +23,7 @@ on:
         required: false
         type: string
         description: "Maven version to be used"
-        default: '3.8.3'
+        default: '3.9.16'
       release_staging_to_maven_central:
         required: false
         type: boolean
