@@ -176,6 +176,8 @@ jobs:
         if: inputs.mavenVersion != steps.default-maven.outputs.maven-version
         with:
           maven-version: '${{ inputs.mavenVersion }}'
+          # Maven Central mirrors see: https://repo.maven.apache.org/maven2/.meta/repository-metadata.xml
+          maven-repo-url: 'https://maven-central-eu.storage-download.googleapis.com/maven2'
 
       - name: Determine Maven version related cmd options
         id: maven-cmd-options
