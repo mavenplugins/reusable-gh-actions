@@ -224,8 +224,34 @@ jobs:
         with:
           # Override file created by step 'setup-java-home' above
           override: true
-          sonatypeSnapshots: true
           githubServer: false
+          # Snapshot repos:
+          # Note: repo-id must comply with config in org-parent/pom.xml
+          #sonatypeSnapshots: true
+          repositories: |
+            [{
+              "id": "organization_nexus",
+              "name": "Sonatype Central Portal Snapshots",
+              "url": "https://central.sonatype.com/repository/maven-snapshots",
+              "snapshots": {
+                "enabled": true
+              },
+              "releases": {
+                "enabled": false
+              }
+            }]
+          pluginRepositories: |
+            [{
+              "id": "organization_nexus",
+              "name": "Sonatype Central Portal Plugin Snapshots (plugins)",
+              "url": "https://central.sonatype.com/repository/maven-snapshots",
+              "snapshots": {
+                "enabled": true
+              },
+              "releases": {
+                "enabled": false
+              }
+            }]
           # Note: server-id must comply with config in org-parent/pom.xml
           servers: |
             [{
