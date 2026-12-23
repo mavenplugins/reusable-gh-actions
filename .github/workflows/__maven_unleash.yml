@@ -51,6 +51,11 @@ on:
         required: false
         type: string
         description: "Cache key for Maven local repository cache"
+      mavenCacheSave:
+        required: false
+        type: boolean
+        default: true
+        description: "If false, the Maven local repository cache is restored only and not saved after the job. Takes effect only, if mavenCacheKey is set."
 
     secrets:
       OSSRH_USERNAME:
@@ -123,6 +128,7 @@ jobs:
           echo "  inputs.mavenVersion:    ${{ inputs.mavenVersion }}"
           echo "  inputs.mavenOpts:       ${{ inputs.mavenOpts }}"
           echo "  inputs.mavenCacheKey:   ${{ inputs.mavenCacheKey }}"
+          echo "  inputs.mavenCacheSave:  ${{ inputs.mavenCacheSave }}"
           echo "  inputs.releaseVersion:                ${{ inputs.releaseVersion }}"
           echo "  inputs.nextSnapshotVersion:           ${{ inputs.nextSnapshotVersion }}"
           echo "  env.DO_NOT_RELEASE_SONATYPE_STAGING:  ${{ env.DO_NOT_RELEASE_SONATYPE_STAGING }}"
@@ -138,9 +144,18 @@ jobs:
           # since that might have changed by particular jobs in multi job scenarios
           ref: ${{ github.ref }}
 
+      # A cache entry is immutable: An exact key hit never saves again. So the key should be specific for the content
+      # to be cached and only jobs which download the complete set of artifacts should save it.
       - name: Cache Maven repo
-        if: ${{ inputs.mavenCacheKey != '' }}
+        if: ${{ inputs.mavenCacheKey != '' && inputs.mavenCacheSave }}
         uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: ${{ inputs.mavenCacheKey }}
+
+      - name: Restore Maven repo cache (restore only)
+        if: ${{ inputs.mavenCacheKey != '' && !inputs.mavenCacheSave }}
+        uses: actions/cache/restore@v6
         with:
           path: ~/.m2/repository
           key: ${{ inputs.mavenCacheKey }}
