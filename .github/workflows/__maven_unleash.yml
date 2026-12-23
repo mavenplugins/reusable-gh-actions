@@ -51,6 +51,10 @@ on:
         required: false
         type: string
         description: "Cache key for Maven local repository cache"
+      mavenCacheRestoreKeys:
+        required: false
+        type: string
+        description: "Optional newline separated list of key prefixes to restore from, if there is no exact hit of mavenCacheKey. The cache is then saved with mavenCacheKey."
       mavenCacheSave:
         required: false
         type: boolean
@@ -128,6 +132,7 @@ jobs:
           echo "  inputs.mavenVersion:    ${{ inputs.mavenVersion }}"
           echo "  inputs.mavenOpts:       ${{ inputs.mavenOpts }}"
           echo "  inputs.mavenCacheKey:   ${{ inputs.mavenCacheKey }}"
+          echo "  inputs.mavenCacheRestoreKeys: ${{ inputs.mavenCacheRestoreKeys }}"
           echo "  inputs.mavenCacheSave:  ${{ inputs.mavenCacheSave }}"
           echo "  inputs.releaseVersion:                ${{ inputs.releaseVersion }}"
           echo "  inputs.nextSnapshotVersion:           ${{ inputs.nextSnapshotVersion }}"
@@ -152,6 +157,7 @@ jobs:
         with:
           path: ~/.m2/repository
           key: ${{ inputs.mavenCacheKey }}
+          restore-keys: ${{ inputs.mavenCacheRestoreKeys }}
 
       - name: Restore Maven repo cache (restore only)
         if: ${{ inputs.mavenCacheKey != '' && !inputs.mavenCacheSave }}
@@ -159,6 +165,7 @@ jobs:
         with:
           path: ~/.m2/repository
           key: ${{ inputs.mavenCacheKey }}
+          restore-keys: ${{ inputs.mavenCacheRestoreKeys }}
 
       # Setup JAVA home with Maven settings for publishing to Maven Central
       - name: Setup JAVA home with Maven settings.xml
